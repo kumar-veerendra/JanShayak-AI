@@ -1,0 +1,58 @@
+.lang-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 0.2rem 0.35rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.lang-selector__icon {
+  color: var(--primary);
+  margin-left: 0.25rem;
+  flex-shrink: 0;
+}
+
+.lang-selector__pills {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.lang-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  transition: var(--transition);
+  border: none;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.lang-pill:hover {
+  color: var(--primary);
+}
+
+.lang-pill--active {
+  background-color: var(--primary);
+  color: var(--white);
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+}
+
+.lang-pill--active:hover {
+  color: var(--white);
+}
+
+@media (max-width: 640px) {
+  .lang-selector {
+    padding: 0.15rem 0.25rem;
+  }
+  .lang-pill {
+    padding: 0.15rem 0.35rem;
+    font-size: 0.7rem;
+  }
+}

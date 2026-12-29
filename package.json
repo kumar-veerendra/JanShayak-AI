@@ -1,0 +1,31 @@
+{
+  "name": "janshayak-ai",
+  "version": "1.0.0",
+  "description": "Production-quality MERN Civic Issue Reporting Platform for India",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,cyan\" \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:ai": "ai-service\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir ai-service --host 127.0.0.1 --port 8000",
+    "dev:all": "concurrently -n \"SERVER,CLIENT,AI\" -c \"blue,cyan,magenta\" \"npm run dev --prefix server\" \"npm run dev --prefix client\" \"npm run dev:ai\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "build:client": "npm run build --prefix client",
+    "test": "node tests/runAllTests.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "keywords": [
+    "civic",
+    "mern",
+    "reporting",
+    "community"
+  ],
+  "author": "JanShayak Team",
+  "license": "ISC"
+}

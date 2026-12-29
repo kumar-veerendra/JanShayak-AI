@@ -1,0 +1,163 @@
+/* ==========================================================================
+   ADMIN AVATAR & DROPDOWN MENU (WHITE PROFESSIONAL THEME)
+   ========================================================================== */
+
+.admin-avatar-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Avatar button: Light blue background + Vibrant Civic Blue initial letter */
+.admin-avatar-btn {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: #EFF6FF !important;
+  background-color: #EFF6FF !important;
+  color: #2563EB !important;
+  border: 2px solid #BFDBFE !important;
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.admin-avatar-btn:hover {
+  background: #DBEAFE !important;
+  background-color: #DBEAFE !important;
+  border-color: #93C5FD !important;
+  transform: scale(1.06);
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+}
+
+.admin-avatar-btn:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+.admin-avatar-letter {
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* Clean White Dropdown Popup */
+.admin-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  right: 0;
+  width: 220px;
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px -4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  padding: 0.45rem 0;
+  z-index: 1000;
+  animation: fadeInDropdown 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInDropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Header with User Info */
+.admin-dropdown-header {
+  padding: 0.65rem 1rem 0.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.admin-dropdown-role {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #2563EB;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-dropdown-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-dropdown-email {
+  font-size: 0.75rem;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dividers */
+.admin-dropdown-divider {
+  height: 1px;
+  background-color: #F1F5F9;
+  margin: 0.35rem 0;
+}
+
+/* Menu items */
+.admin-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-dropdown-item svg {
+  color: #64748B;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.admin-dropdown-item:hover {
+  background-color: #F8FAFC;
+  color: #2563EB;
+}
+
+.admin-dropdown-item:hover svg {
+  color: #2563EB;
+}
+
+/* Sign out item */
+.admin-dropdown-item--signout {
+  color: #DC2626;
+}
+
+.admin-dropdown-item--signout svg {
+  color: #DC2626;
+}
+
+.admin-dropdown-item--signout:hover {
+  background-color: #FEF2F2;
+  color: #B91C1C;
+}
+
+.admin-dropdown-item--signout:hover svg {
+  color: #B91C1C;
+}

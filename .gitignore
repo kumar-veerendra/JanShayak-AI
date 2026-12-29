@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Python / AI Virtual Environments & Bytecode
+.venv/
+venv/
+env/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# AI Model Weights & Local Caches (auto-downloaded at runtime)
+*.pt
+*.pth
+*.onnx
+*.bin
+*.safetensors
+.cache/
+huggingface/
+
+# Environment Variables & Secrets
+.env
+**/.env
+.env.local
+**/.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!**/.env.example
+
+# Build & Coverage Output
+dist/
+client/dist/
+build/
+coverage/
+.eslintcache
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

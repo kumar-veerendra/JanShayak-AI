@@ -1,0 +1,130 @@
+[
+  {
+    "id": "RW-01",
+    "language": "english",
+    "text": "Exposed electric wire near a primary school gate sparking during rain",
+    "expectedCategory": "electric_hazard",
+    "expectedSeverity": "High",
+    "expectedDepartment": "electric_emergency"
+  },
+  {
+    "id": "RW-02",
+    "language": "hinglish",
+    "text": "Main road pe bahut bada gadda hai kal raat ek bike accident hua",
+    "expectedCategory": "pothole",
+    "expectedSeverity": "High",
+    "expectedDepartment": "roads_dept"
+  },
+  {
+    "id": "RW-03",
+    "language": "hinglish",
+    "text": "Subah se nala jaam hai aur ganda paani sadak par beh raha hai",
+    "expectedCategory": "water_drainage",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "drainage_dept"
+  },
+  {
+    "id": "RW-04",
+    "language": "hinglish",
+    "text": "Market ke paas kachra jama hai bahut badbu aa rahi hai",
+    "expectedCategory": "garbage",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "swm_dept"
+  },
+  {
+    "id": "RW-05",
+    "language": "hindi",
+    "text": "मुख्य सड़क पर स्ट्रीट लाइट तीन दिन से बंद है और पूरा अंधेरा रहता है",
+    "expectedCategory": "street_light",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "lighting_dept"
+  },
+  {
+    "id": "RW-06",
+    "language": "bengali",
+    "text": "স্কুলের সামনে খোলা বিদ্যুতের তার ঝুলছে যে কোনো সময় দুর্ঘটনা হতে পারে",
+    "expectedCategory": "electric_hazard",
+    "expectedSeverity": "High",
+    "expectedDepartment": "electric_emergency"
+  },
+  {
+    "id": "RW-07",
+    "language": "bengali",
+    "text": "রাস্তার উপর বড় গর্ত হয়েছে এবং বর্ষার জল জমে আছে",
+    "expectedCategory": "pothole",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "roads_dept"
+  },
+  {
+    "id": "RW-08",
+    "language": "banglish",
+    "text": "Para r samne moyla jome ache dustbin overflow korche",
+    "expectedCategory": "garbage",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "swm_dept"
+  },
+  {
+    "id": "RW-09",
+    "language": "english",
+    "text": "Minor crack on pedestrian footpath near park bench",
+    "expectedCategory": "pothole",
+    "expectedSeverity": "Low",
+    "expectedDepartment": "roads_dept"
+  },
+  {
+    "id": "RW-10",
+    "language": "english",
+    "text": "Construction debris bricks and sand dumped blocking half the lane",
+    "expectedCategory": "construction_debris",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "roads_dept"
+  },
+  {
+    "id": "RW-11",
+    "language": "english",
+    "text": "Stagnant rainwater puddle causing severe mosquito breeding behind hospital",
+    "expectedCategory": "stagnant_water",
+    "expectedSeverity": "High",
+    "expectedDepartment": "drainage_dept"
+  },
+  {
+    "id": "RW-12",
+    "language": "hinglish",
+    "text": "Khamba par bijli ka tar toot ke gir gaya hai current lagne ka khatra hai",
+    "expectedCategory": "electric_hazard",
+    "expectedSeverity": "High",
+    "expectedDepartment": "electric_emergency"
+  },
+  {
+    "id": "RW-13",
+    "language": "hindi",
+    "text": "गली में कचरा गाड़ी नहीं आई है और कूड़ा भरा हुआ है",
+    "expectedCategory": "garbage",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "swm_dept"
+  },
+  {
+    "id": "RW-14",
+    "language": "english",
+    "text": "Streetlight flickering at bus stop creating dark visibility",
+    "expectedCategory": "street_light",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "lighting_dept"
+  },
+  {
+    "id": "RW-15",
+    "language": "hindi",
+    "text": "सीवर का पानी ओवरफ्लो होकर सड़क पर आ रहा है",
+    "expectedCategory": "water_drainage",
+    "expectedSeverity": "Medium",
+    "expectedDepartment": "drainage_dept"
+  },
+  {
+    "id": "RW-16",
+    "language": "english",
+    "text": "Minor faded zebra crossing paint near community center",
+    "expectedCategory": "other",
+    "expectedSeverity": "Low",
+    "expectedDepartment": "civic_control"
+  }
+]
