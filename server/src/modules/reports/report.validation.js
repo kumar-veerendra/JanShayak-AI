@@ -47,6 +47,31 @@ const createReportSchema = Joi.object({
     .max(20)
     .allow('', null)
     .optional(),
+  roadName: Joi.string()
+    .max(150)
+    .allow('', null)
+    .optional(),
+  roadTier: Joi.string()
+    .valid('national_highway', 'state_highway', 'municipal_road', 'local_gully', '')
+    .allow(null)
+    .optional(),
+  roadTierLabel: Joi.string()
+    .max(80)
+    .allow('', null)
+    .optional(),
+  highwayType: Joi.string()
+    .max(40)
+    .allow('', null)
+    .optional(),
+  preUploadedImageUrl: Joi.string()
+    .uri({ scheme: ['https'] })
+    .max(500)
+    .allow('', null)
+    .optional(),
+  preUploadedPublicId: Joi.string()
+    .max(200)
+    .allow('', null)
+    .optional(),
   isAnonymous: Joi.boolean()
     .optional()
 });

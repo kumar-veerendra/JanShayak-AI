@@ -341,8 +341,18 @@
 }
 
 @media (max-width: 640px) {
+  .dispatch-tab-btn {
+    min-height: 40px;
+  }
+  .docket-signatures {
+    flex-direction: column;
+    gap: 1rem;
+  }
   .dispatch-footer-escalate {
     flex-direction: column;
     align-items: stretch;
+  }
+  .dispatch-footer-escalate button {
+    width: 100%;
   }
 }

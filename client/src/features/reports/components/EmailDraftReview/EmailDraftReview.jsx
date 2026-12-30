@@ -21,6 +21,7 @@ import {
   buildMailtoUrl,
   buildGmailComposeUrl
 } from '../../utils/emailTemplate';
+import { fetchDepartments } from '../../services/department.service';
 import {
   convertFileToPngBlob,
   copyImageBlobToClipboard,
@@ -39,10 +40,44 @@ export default function EmailDraftReview({
 }) {
   const { t } = useLanguage();
 
+  const [departmentOptions, setDepartmentOptions] = useState(DEPARTMENT_PRESETS);
   const [selectedPresetId, setSelectedPresetId] = useState(draftData?.presetId || 'civic_control');
   const [toEmail, setToEmail] = useState(draftData?.toEmail || 'controlroom@kmcgov.in');
+  const [ccEmails, setCcEmails] = useState(
+    Array.isArray(draftData?.ccEmails) ? draftData.ccEmails.join(', ') : ''
+  );
   const [subject, setSubject] = useState(draftData?.subject || '');
   const [body, setBody] = useState(draftData?.body || '');
+
+  // Load live MongoDB Department directory for recipient dropdown
+  useEffect(() => {
+    let active = true;
+    fetchDepartments()
+      .then((res) => {
+        if (!active || !res?.success || !Array.isArray(res.data) || res.data.length === 0) return;
+        const mapped = res.data.map((d) => {
+          const sorted = Array.isArray(d.contacts)
+            ? [...d.contacts].sort((a, b) => (a.priority || 1) - (b.priority || 1))
+            : [];
+          const primary = sorted[0]?.email || d.email;
+          const rest = sorted.slice(1).map((c) => c.email).filter((e) => e && e !== primary);
+          return {
+            id: d.code,
+            name: d.name,
+            email: primary,
+            ccEmails: rest
+          };
+        });
+        mapped.push({ id: 'custom', name: 'Custom Officer / Ward Email', email: '', ccEmails: [] });
+        setDepartmentOptions(mapped);
+      })
+      .catch(() => {
+        // Keep static fallback options if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [copiedFull, setCopiedFull] = useState(false);
   const [copiedTo, setCopiedTo] = useState(false);
@@ -73,15 +108,17 @@ export default function EmailDraftReview({
     };
   }, [photoFile]);
 
-  const fullEmail = `To: ${toEmail}\nSubject: ${subject}\n\n${body}`;
+  const ccLine = ccEmails.trim() ? `CC: ${ccEmails.trim()}\n` : '';
+  const fullEmail = `To: ${toEmail}\n${ccLine}Subject: ${subject}\n\n${body}`;
 
   const handlePresetChange = (e) => {
     const nextId = e.target.value;
     setSelectedPresetId(nextId);
     if (nextId !== 'custom') {
-      const preset = DEPARTMENT_PRESETS.find((p) => p.id === nextId);
+      const preset = departmentOptions.find((p) => p.id === nextId);
       if (preset?.email) {
         setToEmail(preset.email);
+        setCcEmails(Array.isArray(preset.ccEmails) ? preset.ccEmails.join(', ') : '');
       }
     }
   };
@@ -89,7 +126,7 @@ export default function EmailDraftReview({
   const handleToInputChange = (e) => {
     const val = e.target.value;
     setToEmail(val);
-    const matchingPreset = DEPARTMENT_PRESETS.find(
+    const matchingPreset = departmentOptions.find(
       (p) => p.email && p.email.toLowerCase() === val.trim().toLowerCase()
     );
     setSelectedPresetId(matchingPreset ? matchingPreset.id : 'custom');
@@ -142,12 +179,14 @@ export default function EmailDraftReview({
     if (isMobile) {
       window.location.href = buildMailtoUrl({
         to: toEmail,
+        cc: ccEmails,
         subject,
         body
       });
     } else {
       const gmailUrl = buildGmailComposeUrl({
         to: toEmail,
+        cc: ccEmails,
         subject,
         body
       });
@@ -320,7 +359,7 @@ export default function EmailDraftReview({
                 value={selectedPresetId}
                 onChange={handlePresetChange}
               >
-                {DEPARTMENT_PRESETS.map((dept) => (
+                {departmentOptions.map((dept) => (
                   <option key={dept.id} value={dept.id}>
                     {dept.name} {dept.email ? `(${dept.email})` : ''}
                   </option>
@@ -336,6 +375,28 @@ export default function EmailDraftReview({
               onChange={handleToInputChange}
             />
           </div>
+          {draftData?.departmentReason && (
+            <span className="email-dept-match-note">
+              {draftData.departmentReason}
+            </span>
+          )}
+        </div>
+
+        {/* Optional Priority Escalation CC Row */}
+        <div className="email-preview-field">
+          <div className="email-preview-field__label-row">
+            <label htmlFor="email-cc-input">
+              <strong>CC (ESCALATION / HIGHER OFFICERS — OPTIONAL)</strong>
+            </label>
+          </div>
+          <input
+            id="email-cc-input"
+            type="text"
+            className="email-subject-input"
+            placeholder="escalation1@municipality.gov.in, commissioner@..."
+            value={ccEmails}
+            onChange={(e) => setCcEmails(e.target.value)}
+          />
         </div>
 
         {/* Subject Row */}
@@ -395,11 +456,26 @@ export default function EmailDraftReview({
             <div className="email-photo-info">
               <strong>Attached Photo Evidence:</strong>
               <span>{photoFile?.name || 'Captured Photo'} ({Math.round((photoFile?.size || 0) / 1024)} KB)</span>
-              <p>
-                Browsers do not allow email links to attach local files automatically. Click{' '}
-                <strong>{t('openInEmailApp')}</strong> (it copies the photo automatically) and press <kbd>Ctrl+V</kbd> inside your email, or click{' '}
-                <strong>{t('downloadPhotoProof')}</strong> to attach manually.
-              </p>
+              {draftData?.photoUrl ? (
+                <div className="email-cloud-url-row">
+                  <span className="email-cloud-badge">Cloudinary URL included in email</span>
+                  <a
+                    href={draftData.photoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="email-cloud-link"
+                  >
+                    {draftData.photoUrl}
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
+              ) : (
+                <p>
+                  Browsers do not allow email links to attach local files automatically. Click{' '}
+                  <strong>{t('openInEmailApp')}</strong> (it copies the photo automatically) and press <kbd>Ctrl+V</kbd> inside your email, or click{' '}
+                  <strong>{t('downloadPhotoProof')}</strong> to attach manually.
+                </p>
+              )}
             </div>
           </div>
         )}

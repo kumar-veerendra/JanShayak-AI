@@ -2,13 +2,15 @@ const app = require('./app');
 const config = require('./config/env');
 const connectDB = require('./config/db');
 const { seedDefaultAdmin } = require('./modules/auth/auth.service');
+const { seedDefaultDepartments } = require('./modules/departments/department.service');
 
 const startServer = async () => {
   // Connect to Database
   await connectDB();
 
-  // Seed default admin account
+  // Seed default admin account & department email directory
   await seedDefaultAdmin();
+  await seedDefaultDepartments();
 
   // Start HTTP Listener
   const server = app.listen(config.port, () => {

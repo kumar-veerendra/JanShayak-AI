@@ -43,6 +43,8 @@ import AdminSidebar from './components/AdminSidebar/AdminSidebar';
 import AdminCharts from './components/AdminCharts/AdminCharts';
 import GrievanceDispatchModal from './components/GrievanceDispatchModal/GrievanceDispatchModal';
 import EscalationModal from './components/EscalationModal/EscalationModal';
+import DepartmentManager from './components/DepartmentManager/DepartmentManager';
+import { fetchDepartments } from '../../features/reports/services/department.service';
 import './Admin.css';
 
 export default function Admin({ onGoHome }) {
@@ -55,6 +57,7 @@ export default function Admin({ onGoHome }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [reports, setReports] = useState([]);
   const [stats, setStats] = useState(null);
+  const [dbDepartments, setDbDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -116,9 +119,22 @@ export default function Admin({ onGoHome }) {
     }
   }, [isAdminUser, searchTerm, categoryFilter, statusFilter, departmentFilter, severityFilter, sortBy]);
 
+  const loadDepartmentOptions = useCallback(() => {
+    fetchDepartments(true)
+      .then((res) => {
+        if (res?.success && Array.isArray(res.data)) {
+          setDbDepartments(res.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     loadData();
-  }, [loadData]);
+    if (isAdminUser) {
+      loadDepartmentOptions();
+    }
+  }, [loadData, isAdminUser, loadDepartmentOptions]);
 
   const handleStatusChange = async (trackingId, newStatus) => {
     setUpdatingId(trackingId);
@@ -368,13 +384,23 @@ export default function Admin({ onGoHome }) {
                     aria-label={t('allDepartments')}
                   >
                     <option value="all">{t('allDepartments')}</option>
-                    <option value="roads_dept">Roads & Asphalt Dept</option>
-                    <option value="swm_dept">Solid Waste Management</option>
-                    <option value="lighting_dept">Street Lighting Wing</option>
-                    <option value="drainage_dept">Drainage & Water Supply</option>
-                    <option value="electric_emergency">Electricity Emergency Desk</option>
-                    <option value="bidhannagar_civic">Bidhannagar Municipal Corp</option>
-                    <option value="civic_control">Municipal Central Control</option>
+                    {dbDepartments.length > 0 ? (
+                      dbDepartments.map((dept) => (
+                        <option key={dept.code} value={dept.code}>
+                          {dept.name}
+                        </option>
+                      ))
+                    ) : (
+                      <>
+                        <option value="roads_dept">Roads & Asphalt Dept</option>
+                        <option value="swm_dept">Solid Waste Management</option>
+                        <option value="lighting_dept">Street Lighting Wing</option>
+                        <option value="drainage_dept">Drainage & Water Supply</option>
+                        <option value="electric_emergency">Electricity Emergency Desk</option>
+                        <option value="bidhannagar_civic">Bidhannagar Municipal Corp</option>
+                        <option value="civic_control">Municipal Central Control</option>
+                      </>
+                    )}
                   </select>
                 </div>
 
@@ -705,6 +731,12 @@ export default function Admin({ onGoHome }) {
                 );
               })}
             </div>
+          </div>
+        )}
+        {/* TAB 4: DEPARTMENT EMAIL DIRECTORY */}
+        {activeTab === 'departments' && (
+          <div className="admin-tab-content">
+            <DepartmentManager onDepartmentsUpdated={loadDepartmentOptions} />
           </div>
         )}
       </div>

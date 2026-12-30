@@ -32,6 +32,10 @@ huggingface/
 .env.production.local
 !**/.env.example
 
+# Local runtime databases / exports
+server/data/
+*.local.json
+
 # Build & Coverage Output
 dist/
 client/dist/

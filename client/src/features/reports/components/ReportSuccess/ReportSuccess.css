@@ -184,3 +184,32 @@
   width: 100%;
   margin-top: 0.5rem;
 }
+
+@media (max-width: 640px) {
+  .report-success-card {
+    padding: 1.5rem 1rem;
+  }
+
+  .report-success__title {
+    font-size: 1.28rem;
+  }
+
+  .report-success__routing-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tracking-id-badge__code-row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tracking-id-badge__code {
+    font-size: 1.25rem;
+    word-break: break-all;
+  }
+
+  .tracking-id-badge__copy-btn {
+    min-height: 40px;
+    justify-content: center;
+  }
+}

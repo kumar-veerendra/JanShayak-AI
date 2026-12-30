@@ -80,3 +80,15 @@
   color: #DC2626;
   margin-top: 0.15rem;
 }
+
+@media (max-width: 640px) {
+  .voice-mic-btn {
+    min-height: 40px;
+    padding: 0.42rem 0.85rem;
+  }
+
+  .voice-clear-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

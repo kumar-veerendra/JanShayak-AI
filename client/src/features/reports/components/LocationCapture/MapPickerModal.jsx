@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   MapPin,
@@ -12,6 +13,7 @@ import {
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '../../../../context/LanguageContext';
+import { fetchNearbyRoads } from '../../services/roadSnap.service';
 import './MapPickerModal.css';
 
 const DEFAULT_CENTER = [22.5726, 88.3639]; // Kolkata default street view
@@ -42,8 +44,12 @@ export default function MapPickerModal({
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markerRef = useRef(null);
+  const skipNextRoadFetchRef = useRef(false);
 
   const [selectedCoords, setSelectedCoords] = useState(initialCoordinates || null);
+  const [nearbyRoads, setNearbyRoads] = useState([]);
+  const [selectedRoad, setSelectedRoad] = useState(null);
+  const [loadingRoads, setLoadingRoads] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
@@ -197,16 +203,18 @@ export default function MapPickerModal({
 
   // Search Address / Place via Nominatim
   const handleSearch = async (e) => {
-    e?.preventDefault();
-    if (!searchQuery.trim() || !mapInstanceRef.current) return;
+    e?.preventDefault?.();
+    e?.stopPropagation?.();
+    const q = searchQuery.trim();
+    if (!q || !mapInstanceRef.current) return;
 
     setIsSearching(true);
     setSearchError(null);
 
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-        searchQuery + ', India'
-      )}&limit=1`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&q=${encodeURIComponent(
+        q
+      )}&limit=3`;
       const res = await fetch(url, {
         headers: { 'Accept-Language': 'en' }
       });
@@ -220,6 +228,9 @@ export default function MapPickerModal({
         const map = mapInstanceRef.current;
         map.flyTo([lat, lon], PINNED_ZOOM, { duration: 1.2 });
         placeOrMoveMarker(map, lat, lon, { openPopup: true });
+        if (markerRef.current && place.display_name) {
+          markerRef.current.bindPopup(place.display_name.split(',').slice(0, 3).join(', ')).openPopup();
+        }
       } else {
         setSearchError('Location not found. Try another landmark, street, or city.');
       }
@@ -230,12 +241,63 @@ export default function MapPickerModal({
     }
   };
 
+  // Fetch Overpass intersection roads whenever pin moves in modal
+  useEffect(() => {
+    if (!isOpen || !selectedCoords?.latitude || !selectedCoords?.longitude) {
+      setNearbyRoads([]);
+      setSelectedRoad(null);
+      return;
+    }
+
+    if (skipNextRoadFetchRef.current) {
+      skipNextRoadFetchRef.current = false;
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingRoads(true);
+    const timer = setTimeout(() => {
+      fetchNearbyRoads(selectedCoords.latitude, selectedCoords.longitude, 75)
+        .then((roads) => {
+          if (cancelled) return;
+          setNearbyRoads(roads);
+          setSelectedRoad(roads[0] || null);
+          setLoadingRoads(false);
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setNearbyRoads([]);
+            setSelectedRoad(null);
+            setLoadingRoads(false);
+          }
+        });
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isOpen, selectedCoords?.latitude, selectedCoords?.longitude]);
+
+  const handleSelectRoadChip = (road) => {
+    setSelectedRoad(road);
+    if (!mapInstanceRef.current || typeof road.snappedLat !== 'number' || typeof road.snappedLng !== 'number') {
+      return;
+    }
+    skipNextRoadFetchRef.current = true;
+    placeOrMoveMarker(mapInstanceRef.current, road.snappedLat, road.snappedLng, { openPopup: true });
+    if (markerRef.current) {
+      markerRef.current.bindPopup(`${road.name} (${road.tierShort})`).openPopup();
+    }
+  };
+
   const handleConfirm = () => {
     if (selectedCoords) {
       onConfirm({
         ...selectedCoords,
         accuracy: selectedCoords.accuracy || 5,
-        source: 'map'
+        source: 'map',
+        selectedRoad: selectedRoad || null
       });
       onClose();
     }
@@ -243,7 +305,7 @@ export default function MapPickerModal({
 
   if (!isOpen) return null;
 
-  return (
+  const modalContent = (
     <div className="map-picker-backdrop" onClick={onClose}>
       <div className="map-picker-modal" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
@@ -258,41 +320,59 @@ export default function MapPickerModal({
           <button
             type="button"
             className="map-picker-close-btn"
-            onClick={onClose}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
             aria-label="Close map"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Search & Quick City Bar */}
+        {/* Search & Quick City Bar (not a <form>, prevents submitting outer ReportForm) */}
         <div className="map-picker-controls">
-          <form className="map-picker-search" onSubmit={handleSearch}>
+          <div className="map-picker-search" role="search">
             <Search size={16} className="map-search-icon" />
             <input
               type="text"
               className="map-search-input"
               placeholder={t('searchAddressPlaceholder')}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (searchError) setSearchError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleSearch(e);
+                }
+              }}
             />
             {searchQuery && (
               <button
                 type="button"
                 className="map-search-clear"
-                onClick={() => setSearchQuery('')}
+                onClick={() => {
+                  setSearchQuery('');
+                  setSearchError(null);
+                }}
+                aria-label="Clear search"
               >
                 <X size={14} />
               </button>
             )}
             <button
-              type="submit"
+              type="button"
               className="map-search-btn"
+              onClick={handleSearch}
               disabled={isSearching || !searchQuery.trim()}
             >
               {isSearching ? <Loader2 size={14} className="icon-spin" /> : 'Search'}
             </button>
-          </form>
+          </div>
 
           {/* Popular City Chips */}
           <div className="map-city-chips">
@@ -357,6 +437,39 @@ export default function MapPickerModal({
           )}
         </div>
 
+        {/* Chauraha / Intersection Road-Snapping Bar */}
+        {selectedCoords && (loadingRoads || nearbyRoads.length > 0) && (
+          <div className="map-road-snap-bar">
+            <span className="map-road-snap-label">
+              {loadingRoads
+                ? 'Detecting intersecting roads...'
+                : nearbyRoads.length > 1
+                ? 'At crossing? Tap exact road:'
+                : 'Snapped road:'}
+            </span>
+            <div className="map-road-chips">
+              {nearbyRoads.map((road) => {
+                const active = selectedRoad?.id === road.id;
+                return (
+                  <button
+                    key={road.id}
+                    type="button"
+                    className={`map-road-chip ${active ? 'map-road-chip--active' : ''}`}
+                    onClick={() => handleSelectRoadChip(road)}
+                    title={`Snap pin to ${road.name} (~${road.distanceMeters}m)`}
+                  >
+                    <span className={`road-tier-pill road-tier-pill--${road.roadTier}`}>
+                      {road.tierShort}
+                    </span>
+                    <span className="map-road-chip__name">{road.name}</span>
+                    <span className="map-road-chip__dist">{road.distanceMeters}m</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Footer with Selected Coordinates & Action */}
         <div className="map-picker-footer">
           <div className="map-picker-footer__coords">
@@ -395,4 +508,6 @@ export default function MapPickerModal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 }

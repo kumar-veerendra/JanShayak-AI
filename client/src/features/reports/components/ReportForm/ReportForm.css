@@ -374,6 +374,22 @@
     padding: 1.5rem 1.25rem;
   }
 
+  .report-form__title {
+    font-size: 1.3rem;
+  }
+
+  .ai-assist-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .ai-detect-btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
   .compact-identity-bar {
     flex-direction: column;
     align-items: flex-start;
@@ -388,6 +404,21 @@
   .compact-toggle-pill {
     flex: 1;
     justify-content: center;
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 480px) {
+  .report-form-card {
+    padding: 1.1rem 0.9rem;
+  }
+
+  .report-form__title {
+    font-size: 1.18rem;
+  }
+
+  .report-form__subtitle {
+    font-size: 0.85rem;
   }
 }
 

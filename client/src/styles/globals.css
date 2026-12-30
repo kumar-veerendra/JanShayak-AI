@@ -1,3 +1,9 @@
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--background);
@@ -45,6 +51,16 @@ body {
   }
   .main-content {
     padding: 1rem 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-full-container,
+  .container {
+    padding: 0 0.65rem;
+  }
+  .main-content {
+    padding: 0.75rem 0;
   }
 }
 

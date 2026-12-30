@@ -123,6 +123,104 @@
   font-style: italic;
 }
 
+.location-road-selected-line {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+  margin-top: 0.38rem;
+  font-size: 0.77rem;
+  color: #0F172A;
+}
+
+.road-line-icon {
+  color: #2563EB;
+  flex-shrink: 0;
+}
+
+.loc-tier-badge {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+}
+
+.loc-tier-badge--national_highway {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
+.loc-tier-badge--state_highway {
+  background-color: #DCFCE7;
+  color: #166534;
+}
+
+.loc-tier-badge--municipal_road {
+  background-color: #E0F2FE;
+  color: #0369A1;
+}
+
+.loc-tier-badge--local_gully {
+  background-color: #E2E8F0;
+  color: #334155;
+}
+
+.location-chauraha-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  margin-top: 0.4rem;
+}
+
+.location-chauraha-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.location-chauraha-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.location-chauraha-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid #CBD5E1;
+  background-color: #FFFFFF;
+  color: #1E293B;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.location-chauraha-chip:hover {
+  border-color: #2563EB;
+  background-color: #EFF6FF;
+}
+
+.location-chauraha-chip--active {
+  border-color: #2563EB;
+  background-color: #DBEAFE;
+  color: #1E3A8A;
+}
+
+.location-chauraha-chip small {
+  color: #64748B;
+  font-weight: 500;
+}
+
+.location-chauraha-loading {
+  font-size: 0.72rem;
+  color: #64748B;
+  margin-top: 0.3rem;
+}
+
 .location-source-tag {
   display: inline-block;
   background-color: #DBEAFE;
@@ -205,6 +303,10 @@
 }
 
 @media (max-width: 640px) {
+  .location-prompt-box {
+    padding: 0.9rem;
+  }
+
   .location-action-buttons {
     flex-direction: column;
     align-items: stretch;
@@ -212,6 +314,7 @@
 
   .location-action-btn {
     width: 100%;
+    min-height: 44px;
     justify-content: center;
   }
 
@@ -220,9 +323,26 @@
     align-items: flex-start;
   }
 
+  .location-badge-card__address {
+    max-width: 100%;
+    word-break: break-word;
+  }
+
   .location-badge-card__actions {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: flex-start;
+  }
+
+  .location-badge-card__action-btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  .location-chauraha-chip {
+    min-height: 34px;
+    padding: 0.3rem 0.65rem;
   }
 }
 

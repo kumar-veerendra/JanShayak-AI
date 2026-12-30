@@ -188,17 +188,25 @@ def run_clip_classification(pil_image: Image.Image) -> Dict[str, float]:
         return {}
     import torch
 
-    prompts = [CLIP_CATEGORY_PROMPTS[c] for c in CIVIC_CATEGORIES]
-    inputs = registry.clip_processor(text=prompts, images=pil_image, return_tensors="pt", padding=True)
-    inputs = {k: v.to(registry.device) for k, v in inputs.items()}
+    try:
+        rgb_image = pil_image.convert("RGB")
+        # Guard against 1x1 / tiny synthetic test images where HF image processor misreads channel dims
+        if min(rgb_image.size) < 16:
+            rgb_image = rgb_image.resize((max(32, rgb_image.width), max(32, rgb_image.height)))
 
-    with torch.no_grad():
-        outputs = registry.clip_model(**inputs)
-        logits = outputs.logits_per_image[0].detach().cpu().numpy()
+        prompts = [CLIP_CATEGORY_PROMPTS[c] for c in CIVIC_CATEGORIES]
+        inputs = registry.clip_processor(text=prompts, images=rgb_image, return_tensors="pt", padding=True)
+        inputs = {k: v.to(registry.device) for k, v in inputs.items()}
 
-    exp_vals = np.exp(logits - np.max(logits))
-    probs = exp_vals / np.sum(exp_vals)
-    return {CIVIC_CATEGORIES[i]: float(probs[i]) for i in range(len(CIVIC_CATEGORIES))}
+        with torch.no_grad():
+            outputs = registry.clip_model(**inputs)
+            logits = outputs.logits_per_image[0].detach().cpu().numpy()
+
+        exp_vals = np.exp(logits - np.max(logits))
+        probs = exp_vals / np.sum(exp_vals)
+        return {CIVIC_CATEGORIES[i]: float(probs[i]) for i in range(len(CIVIC_CATEGORIES))}
+    except Exception:
+        return {}
 
 
 def run_multilingual_text_analysis(combined_text: str) -> Dict[str, Any]:

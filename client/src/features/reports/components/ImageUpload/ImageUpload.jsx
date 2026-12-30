@@ -135,21 +135,88 @@ export default function ImageUpload({
     setCameraError(null);
   };
 
-  const processFile = (file) => {
-    if (!file.type.startsWith('image/')) {
-      alert('Please select an image file (JPEG, PNG, WebP).');
+  const compressMobilePhotoIfNeeded = (file) =>
+    new Promise((resolve) => {
+      // Skip compression for already compact images (< 1.2 MB)
+      if (file.size <= 1.2 * 1024 * 1024) {
+        resolve(file);
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 1600;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+
+          const offscreen = document.createElement('canvas');
+          offscreen.width = width;
+          offscreen.height = height;
+          const ctx = offscreen.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          offscreen.toBlob(
+            (blob) => {
+              URL.revokeObjectURL(objectUrl);
+              if (!blob || blob.size >= file.size) {
+                resolve(file);
+                return;
+              }
+              const baseName = file.name.replace(/\.[^.]+$/, '') || 'civic-photo';
+              resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+            },
+            'image/jpeg',
+            0.85
+          );
+        } catch {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      };
+      img.src = objectUrl;
+    });
+
+  const ALLOWED_CLIENT_MIMES = new Set([
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/webp',
+    'image/heic',
+    'image/heif'
+  ]);
+
+  const processFile = async (file) => {
+    const cleanType = (file.type || '').toLowerCase();
+    if (!ALLOWED_CLIENT_MIMES.has(cleanType)) {
+      alert('Only photo files (JPG, PNG, WebP) are supported. PDF, SVG, document, and video files cannot be uploaded.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Image file size exceeds the 5MB limit.');
+    if (file.size > 20 * 1024 * 1024) {
+      alert('Image file size exceeds the 20MB limit.');
+      return;
+    }
+
+    const preparedFile = await compressMobilePhotoIfNeeded(file);
+    if (preparedFile.size > 15 * 1024 * 1024) {
+      alert('Image file size is too large even after compression (max 15MB).');
       return;
     }
 
     const reader = new FileReader();
     reader.onload = () => {
-      onImageSelect(file, reader.result);
+      onImageSelect(preparedFile, reader.result);
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(preparedFile);
   };
 
   const handleFileInputChange = (e) => {
@@ -189,7 +256,7 @@ export default function ImageUpload({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
         className="image-hidden-input"
         onChange={handleFileInputChange}
       />

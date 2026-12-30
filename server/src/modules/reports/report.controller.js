@@ -1,4 +1,5 @@
 const reportService = require('./report.service');
+const { uploadImage } = require('../../services/image.service');
 const { getAiServiceHealth } = require('../../services/aiClient.service');
 const asyncHandler = require('../../utils/asyncHandler');
 const ApiError = require('../../utils/ApiError');
@@ -36,6 +37,32 @@ const createReport = asyncHandler(async (req, res) => {
       imageUrl: report.image.url,
       reporter: report.reporter,
       createdAt: report.createdAt
+    }
+  });
+});
+
+/**
+ * Controller: Pre-upload photo proof to Cloudinary so Citizen Email Draft embeds a hosted URL
+ */
+const uploadEvidence = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    throw new ApiError(400, 'Image file is required for upload');
+  }
+
+  const uploaded = await uploadImage(req.file.buffer, {
+    mimetype: req.file.mimetype,
+    folder: 'janshayak/reports'
+  });
+
+  res.status(200).json({
+    success: true,
+    data: {
+      url: uploaded.url,
+      publicId: uploaded.publicId,
+      isCloudUrl: typeof uploaded.url === 'string' && uploaded.url.startsWith('https://'),
+      originalBytes: uploaded.originalBytes,
+      optimizedBytes: uploaded.optimizedBytes,
+      savedPercent: uploaded.savedPercent
     }
   });
 });
@@ -198,6 +225,7 @@ const getReportStats = asyncHandler(async (req, res) => {
 
 module.exports = {
   createReport,
+  uploadEvidence,
   analyzeDraft,
   getAiStatus,
   checkNearbyReport,

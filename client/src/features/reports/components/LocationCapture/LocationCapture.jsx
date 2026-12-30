@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MapPin, Navigation, AlertCircle, RefreshCw, CheckCircle2, Map } from 'lucide-react';
+import { MapPin, Navigation, AlertCircle, RefreshCw, CheckCircle2, Map, Route } from 'lucide-react';
 import Button from '../../../../components/common/Button/Button';
 import MapPickerModal from './MapPickerModal';
 import { useLanguage } from '../../../../context/LanguageContext';
@@ -8,11 +8,15 @@ import './LocationCapture.css';
 export default function LocationCapture({
   coordinates,
   address,
+  nearbyRoads = [],
+  selectedRoad = null,
+  loadingRoads = false,
   loadingAddress,
   loading,
   error,
   onDetectLocation,
   onSelectLocation,
+  onSelectRoad,
   validationError
 }) {
   const { t } = useLanguage();
@@ -49,6 +53,41 @@ export default function LocationCapture({
                 <div className="location-badge-card__address location-badge-card__address--loading">
                   <span>Resolving street address...</span>
                 </div>
+              )}
+              {selectedRoad && (
+                <div className="location-road-selected-line">
+                  <Route size={13} className="road-line-icon" />
+                  <span>
+                    Snapped Road: <strong>{selectedRoad.name}</strong>
+                  </span>
+                  <span className={`loc-tier-badge loc-tier-badge--${selectedRoad.roadTier}`}>
+                    {selectedRoad.tierLabel}
+                  </span>
+                </div>
+              )}
+              {nearbyRoads.length > 1 && onSelectRoad && (
+                <div className="location-chauraha-picker">
+                  <span className="location-chauraha-label">At crossing? Pick exact road:</span>
+                  <div className="location-chauraha-chips">
+                    {nearbyRoads.map((road) => {
+                      const active = selectedRoad?.id === road.id;
+                      return (
+                        <button
+                          key={road.id}
+                          type="button"
+                          className={`location-chauraha-chip ${active ? 'location-chauraha-chip--active' : ''}`}
+                          onClick={() => onSelectRoad(road)}
+                        >
+                          <span>{road.name}</span>
+                          <small>({road.distanceMeters}m)</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              {loadingRoads && !selectedRoad && (
+                <div className="location-chauraha-loading">Checking nearby roads & junctions...</div>
               )}
             </div>
           </div>

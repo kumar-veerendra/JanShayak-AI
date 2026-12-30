@@ -155,3 +155,20 @@
   padding-top: 1rem;
   border-top: 1px solid var(--border);
 }
+
+@media (max-width: 640px) {
+  .status-chip-btn {
+    min-height: 38px;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .escalation-form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .escalation-form-actions button {
+    width: 100%;
+  }
+}

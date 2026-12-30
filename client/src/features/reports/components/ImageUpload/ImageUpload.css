@@ -436,11 +436,35 @@
   }
   .image-action-btn {
     width: 100%;
+    min-height: 48px;
   }
   .image-action-divider {
     display: none;
   }
+  .image-preview__overlay-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .preview-action-btn {
+    min-height: 38px;
+    padding: 0.4rem 0.75rem;
+  }
   .camera-viewfinder-box {
     height: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .camera-modal-backdrop {
+    padding: 0.5rem;
+  }
+  .camera-modal-window {
+    max-height: 95vh;
+  }
+  .camera-viewfinder-box {
+    height: 240px;
+  }
+  .camera-controls-bar {
+    padding: 0.85rem 1rem;
   }
 }

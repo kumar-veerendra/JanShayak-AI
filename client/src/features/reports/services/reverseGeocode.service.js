@@ -43,7 +43,8 @@ export async function reverseGeocodeClient(latitude, longitude) {
     const locality = addr.neighbourhood || addr.residential || addr.suburb || addr.city_district || '';
     const city = addr.city || addr.town || addr.municipality || addr.village || '';
     const state = addr.state || '';
-    const postcode = addr.postcode ? ` - ${addr.postcode}` : '';
+    const postcodeClean = addr.postcode ? String(addr.postcode).trim() : '';
+    const postcode = postcodeClean ? ` - ${postcodeClean}` : '';
 
     const parts = [street, locality, city, state].filter(Boolean);
     const formattedAddress = parts.length > 0 
@@ -54,6 +55,7 @@ export async function reverseGeocodeClient(latitude, longitude) {
       formattedAddress,
       city: city || 'Local Area',
       state: state || 'India',
+      postcode: postcodeClean,
       raw: data
     };
 
@@ -65,6 +67,7 @@ export async function reverseGeocodeClient(latitude, longitude) {
       formattedAddress: fallbackAddress,
       city: 'Local Area',
       state: 'India',
+      postcode: '',
       raw: null
     };
     CACHE.set(cacheKey, result);

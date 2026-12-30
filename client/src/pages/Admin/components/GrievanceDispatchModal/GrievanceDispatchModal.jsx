@@ -16,6 +16,7 @@ import {
 import Modal from '../../../../components/common/Modal/Modal';
 import Button from '../../../../components/common/Button/Button';
 import { useLanguage } from '../../../../context/LanguageContext';
+import { fetchDepartments } from '../../../../features/reports/services/department.service';
 import './GrievanceDispatchModal.css';
 
 const MUNICIPAL_PRESETS = [
@@ -92,6 +93,7 @@ export default function GrievanceDispatchModal({
 }) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('email'); // 'email', 'whatsapp', 'print', 'copy'
+  const [presets, setPresets] = useState(MUNICIPAL_PRESETS);
   const [selectedPresetId, setSelectedPresetId] = useState('kmc_control');
   const [customEmail, setCustomEmail] = useState('');
   const [customPhone, setCustomPhone] = useState('');
@@ -99,10 +101,46 @@ export default function GrievanceDispatchModal({
   const [copied, setCopied] = useState(false);
   const [savingForward, setSavingForward] = useState(false);
 
+  // Load live MongoDB departments when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    fetchDepartments()
+      .then((res) => {
+        if (!active || !res?.success || !Array.isArray(res.data) || res.data.length === 0) return;
+        const dbList = res.data.map((d) => ({
+          id: d.code,
+          name: d.name,
+          email: d.email,
+          ccEmails: Array.isArray(d.contacts) ? d.contacts.slice(1).map((c) => c.email).filter(Boolean) : [],
+          phone: d.phone || '',
+          dept: d.authority || d.name
+        }));
+        dbList.push({
+          id: 'custom',
+          name: 'Custom Officer / Ward Office',
+          email: '',
+          ccEmails: [],
+          phone: '',
+          dept: 'Local Ward Office'
+        });
+        setPresets(dbList);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
   // Sync preset automatically with the report's Gap 4 assigned department
   useEffect(() => {
     if (!report?.department?.id) {
-      setSelectedPresetId('kmc_control');
+      setSelectedPresetId(presets[0]?.id || 'civic_control');
+      return;
+    }
+    const directMatch = presets.find((p) => p.id === report.department.id);
+    if (directMatch) {
+      setSelectedPresetId(directMatch.id);
       return;
     }
     const deptMap = {
@@ -114,20 +152,22 @@ export default function GrievanceDispatchModal({
       bidhannagar_civic: 'bidhannagar_civic',
       civic_control: 'kmc_control'
     };
-    setSelectedPresetId(deptMap[report.department.id] || 'kmc_control');
-  }, [report]);
+    const mapped = deptMap[report.department.id];
+    const mappedMatch = presets.find((p) => p.id === mapped);
+    setSelectedPresetId(mappedMatch ? mappedMatch.id : presets[0]?.id || 'custom');
+  }, [report, presets]);
 
   if (!report) return null;
 
-  const currentPreset = MUNICIPAL_PRESETS.find((p) => p.id === selectedPresetId);
+  const currentPreset = presets.find((p) => p.id === selectedPresetId);
   const targetEmail =
-    selectedPresetId === 'custom' ? customEmail : currentPreset?.email || '';
+    selectedPresetId === 'custom' ? customEmail : currentPreset?.email || report.department?.email || '';
   const targetPhone =
-    selectedPresetId === 'custom' ? customPhone : currentPreset?.phone || '';
+    selectedPresetId === 'custom' ? customPhone : currentPreset?.phone || report.department?.phone || '';
   const targetDept =
     selectedPresetId === 'custom'
       ? customDeptName || 'Municipal Authority'
-      : currentPreset?.dept || 'Municipal Department';
+      : currentPreset?.dept || report.department?.name || 'Municipal Department';
 
   const categoryName = t(`cat_${report.category}`, report.category);
   const locationAddress =
@@ -138,6 +178,12 @@ export default function GrievanceDispatchModal({
   const citizenEmail = !isAnon && report.reporter?.email ? report.reporter.email : null;
   const citizenName = !isAnon && report.reporter?.name ? report.reporter.name : 'Anonymous Citizen';
   const citizenPhone = !isAnon && report.reporter?.phone ? report.reporter.phone : 'Not provided';
+  const targetCcList = Array.from(
+    new Set([
+      ...(selectedPresetId === 'custom' ? [] : currentPreset?.ccEmails || report.department?.ccEmails || []),
+      ...(citizenEmail ? [citizenEmail] : [])
+    ].filter((e) => e && e !== targetEmail))
+  );
 
   // Email subject & body formatting
   const emailSubject = `[JanSahayak Grievance #${report.trackingId}] Urgent: ${categoryName} at ${locationAddress.slice(0, 50)}`;
@@ -192,8 +238,8 @@ Email: support@janshayak.org.in | Web: ${window.location.origin}`;
     let mailtoUrl = `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent(
       emailSubject
     )}`;
-    if (citizenEmail) {
-      mailtoUrl += `&cc=${encodeURIComponent(citizenEmail)}`;
+    if (targetCcList.length > 0) {
+      mailtoUrl += `&cc=${encodeURIComponent(targetCcList.join(','))}`;
     }
     mailtoUrl += `&body=${encodeURIComponent(letterBodyText)}`;
     window.location.href = mailtoUrl;
@@ -286,7 +332,7 @@ Email: support@janshayak.org.in | Web: ${window.location.origin}`;
             onChange={(e) => setSelectedPresetId(e.target.value)}
             className="dispatch-select-input"
           >
-            {MUNICIPAL_PRESETS.map((preset) => (
+            {presets.map((preset) => (
               <option key={preset.id} value={preset.id}>
                 {preset.name} {preset.email ? `(${preset.email})` : ''}
               </option>

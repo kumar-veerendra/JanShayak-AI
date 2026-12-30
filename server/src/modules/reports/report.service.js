@@ -1,7 +1,7 @@
 const Report = require('./report.model');
 const { uploadImage } = require('../../services/image.service');
 const { reverseGeocode } = require('../../services/location.service');
-const { identifyDepartment } = require('../../services/departmentRouter.service');
+const { identifyDepartmentAsync } = require('../../services/departmentRouter.service');
 const { classifySeverity } = require('../../services/severityScorer.service');
 const { findNearbyDuplicate } = require('../../services/duplicateDetector.service');
 const { analyzeWithAI } = require('../../services/aiClient.service');
@@ -14,15 +14,25 @@ const { REPORT_STATUS } = require('../../constants/reportStatus');
  * Gap 4 (Automatic Department Identification), and Gap 5 (Rule-Based Severity Classification).
  */
 const createReport = async (reportData, file) => {
-  if (!file) {
+  const preUploadedUrl =
+    typeof reportData.preUploadedImageUrl === 'string' && reportData.preUploadedImageUrl.startsWith('https://')
+      ? reportData.preUploadedImageUrl.trim()
+      : '';
+
+  if (!file && !preUploadedUrl) {
     throw new ApiError(400, 'A photo proof of the civic issue is required');
   }
 
-  // 1. Upload photo to Cloudinary / storage abstraction
-  const uploadResult = await uploadImage(file.buffer, {
-    mimetype: file.mimetype,
-    folder: 'janshayak/reports'
-  });
+  // 1. Reuse pre-uploaded Cloudinary URL if provided (avoids duplicate cloud storage), else upload
+  const uploadResult = preUploadedUrl
+    ? {
+        url: preUploadedUrl,
+        publicId: (reportData.preUploadedPublicId || '').trim()
+      }
+    : await uploadImage(file.buffer, {
+        mimetype: file.mimetype,
+        folder: 'janshayak/reports'
+      });
 
   // 2. Perform reverse geocoding to obtain human-readable address
   const addressInfo = await reverseGeocode(reportData.latitude, reportData.longitude);
@@ -33,16 +43,10 @@ const createReport = async (reportData, file) => {
   const aiResult = await analyzeWithAI({
     text: reportData.description || '',
     voiceTranscript: reportData.voiceTranscript || '',
-    imageBuffer: file.buffer,
-    mimetype: file.mimetype,
-    filename: file.originalname || 'issue.jpg',
+    imageBuffer: file?.buffer || null,
+    mimetype: file?.mimetype || 'image/jpeg',
+    filename: file?.originalname || 'issue.jpg',
     categoryHint: reportData.category,
-    addressInfo
-  });
-
-  const departmentInfo = aiResult.department || identifyDepartment({
-    category: reportData.category,
-    description: combinedContext,
     addressInfo
   });
 
@@ -59,6 +63,15 @@ const createReport = async (reportData, file) => {
         reasons: Array.from(new Set([...(aiResult.severity.reasons || []), ...(ruleSeverity.reasons || [])]))
       }
     : ruleSeverity;
+
+  const departmentInfo = await identifyDepartmentAsync({
+    category: reportData.category,
+    description: combinedContext,
+    addressInfo,
+    severityLevel: severityInfo.level,
+    roadTier: reportData.roadTier || '',
+    roadName: reportData.roadName || ''
+  });
 
   const aiAnalysisPayload = {
     predictedCategory: aiResult.predictedCategory || reportData.category,
@@ -131,7 +144,13 @@ const createReport = async (reportData, file) => {
     location: {
       latitude: Number(reportData.latitude),
       longitude: Number(reportData.longitude),
-      address: addressInfo
+      address: addressInfo,
+      road: {
+        name: reportData.roadName?.trim() || '',
+        roadTier: reportData.roadTier?.trim() || '',
+        tierLabel: reportData.roadTierLabel?.trim() || '',
+        highwayType: reportData.highwayType?.trim() || ''
+      }
     },
     reporter: {
       name: isAnon ? null : (reportData.reporterName?.trim() || null),
@@ -501,10 +520,11 @@ const reviewAiPrediction = async (trackingId, { decision, finalCategory, overrid
     report.aiAnalysis.finalCategory = finalCategory;
     report.category = finalCategory;
     // Automatically re-route department when admin overrides category
-    report.department = identifyDepartment({
+    report.department = await identifyDepartmentAsync({
       category: finalCategory,
       description: `${report.description || ''} ${report.voiceTranscript || ''}`.trim(),
-      addressInfo: report.location?.address || {}
+      addressInfo: report.location?.address || {},
+      severityLevel: report.severity?.level || 'Medium'
     });
   } else {
     report.aiAnalysis.finalCategory = report.aiAnalysis.predictedCategory || report.category;

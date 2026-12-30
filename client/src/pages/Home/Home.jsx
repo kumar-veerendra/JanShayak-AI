@@ -60,6 +60,18 @@ export default function Home({ onNavigateToTrack }) {
     if (raw.reporterPhone && raw.reporterPhone.trim()) {
       formData.append('reporterPhone', raw.reporterPhone.trim());
     }
+    if (raw.selectedRoad?.name) {
+      formData.append('roadName', raw.selectedRoad.name);
+      if (raw.selectedRoad.roadTier) formData.append('roadTier', raw.selectedRoad.roadTier);
+      if (raw.selectedRoad.tierLabel) formData.append('roadTierLabel', raw.selectedRoad.tierLabel);
+      if (raw.selectedRoad.highwayType) formData.append('highwayType', raw.selectedRoad.highwayType);
+    }
+    if (raw.photoUrl && raw.photoUrl.startsWith('https://')) {
+      formData.append('preUploadedImageUrl', raw.photoUrl);
+      if (raw.photoPublicId) {
+        formData.append('preUploadedPublicId', raw.photoPublicId);
+      }
+    }
 
     const response = await submitReport(formData);
     if (response.success && response.data) {

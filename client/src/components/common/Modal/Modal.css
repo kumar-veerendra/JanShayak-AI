@@ -37,8 +37,25 @@
   font-size: 1.5rem;
   line-height: 1;
   color: var(--text-secondary);
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .modal-body {
   padding: 1.5rem;
+}
+
+@media (max-width: 480px) {
+  .modal-backdrop {
+    padding: 0.6rem;
+  }
+  .modal-header {
+    padding: 1rem;
+  }
+  .modal-body {
+    padding: 1rem;
+  }
 }

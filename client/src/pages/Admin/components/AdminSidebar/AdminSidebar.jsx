@@ -5,6 +5,7 @@ import {
   Send,
   FileCheck2,
   PieChart,
+  Building2,
   ExternalLink,
   ChevronRight,
   ShieldCheck
@@ -103,6 +104,19 @@ export default function AdminSidebar({
             <span>CATEGORY STATS</span>
           </div>
           {activeTab === 'categories' && <ChevronRight size={16} className="sidebar-chevron" />}
+        </button>
+
+        {/* Tab 6: Department Email Directory */}
+        <button
+          type="button"
+          className={`sidebar-nav-item ${activeTab === 'departments' ? 'sidebar-nav-item--active' : ''}`}
+          onClick={() => onTabChange('departments')}
+        >
+          <div className="sidebar-nav-item__label">
+            <Building2 size={18} />
+            <span>DEPARTMENTS</span>
+          </div>
+          {activeTab === 'departments' && <ChevronRight size={16} className="sidebar-chevron" />}
         </button>
       </nav>
 

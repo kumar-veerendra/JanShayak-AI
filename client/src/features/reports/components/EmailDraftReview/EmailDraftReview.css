@@ -178,6 +178,13 @@
   justify-content: space-between;
 }
 
+.email-dept-match-note {
+  font-size: 0.76rem;
+  color: #15803D;
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
 .email-preview-field__label-row label strong {
   font-size: 0.775rem;
   letter-spacing: 0.05em;
@@ -299,6 +306,34 @@
 }
 
 /* Photo Thumbnail Reference */
+.email-cloud-url-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.email-cloud-badge {
+  display: inline-block;
+  align-self: flex-start;
+  background-color: #DCFCE7;
+  color: #15803D;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 4px;
+}
+
+.email-cloud-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.76rem;
+  color: #2563EB;
+  word-break: break-all;
+  text-decoration: underline;
+}
+
 .email-photo-reference {
   display: flex;
   align-items: center;
@@ -418,6 +453,10 @@
     padding: 1.5rem 1.25rem;
   }
 
+  .email-draft-title {
+    font-size: 1.25rem;
+  }
+
   .email-to-grid {
     grid-template-columns: 1fr;
   }
@@ -425,11 +464,24 @@
   .email-draft-actions-bar {
     flex-direction: column;
     align-items: stretch;
+    padding: 0.65rem;
   }
 
   .draft-action-btn {
     justify-content: center;
     width: 100%;
+    min-height: 44px;
+  }
+
+  .email-copy-mini-btn {
+    min-height: 34px;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .email-photo-reference {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
   }
 
   .email-draft-footer {
@@ -445,6 +497,27 @@
   .email-draft-submit-btn,
   .email-draft-footer button {
     width: 100%;
+    min-width: 0;
     justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .email-draft-card {
+    padding: 1.1rem 0.9rem;
+    gap: 1.15rem;
+  }
+
+  .email-preview-box {
+    padding: 0.9rem;
+    gap: 0.85rem;
+  }
+
+  .email-body-textarea {
+    min-height: 220px;
+  }
+
+  .email-draft-footer__secondary {
+    grid-template-columns: 1fr;
   }
 }

@@ -125,14 +125,55 @@ function identifyDepartment({ category, description = '', addressInfo = {} } = {
   return {
     id: chosen.id,
     name: chosen.name,
+    authority: '',
     email: chosen.email,
+    ccEmails: [],
     phone: chosen.phone,
     assignedBy,
     reason
   };
 }
 
+const { findBestDepartmentInDB } = require('../modules/departments/department.service');
+
+/**
+ * Async DB-first department & prioritized email resolver.
+ * Queries the MongoDB Department directory (matching pincode, locality, category, severity),
+ * falling back cleanly to static rules when offline or in unit tests.
+ */
+async function identifyDepartmentAsync({
+  category,
+  description = '',
+  addressInfo = {},
+  postcode = '',
+  severityLevel = 'Medium',
+  roadTier = '',
+  roadName = ''
+} = {}) {
+  try {
+    const dbMatch = await findBestDepartmentInDB({
+      category,
+      description,
+      addressInfo,
+      postcode,
+      formattedAddress: addressInfo?.formattedAddress || '',
+      city: addressInfo?.city || '',
+      severityLevel,
+      roadTier,
+      roadName
+    });
+    if (dbMatch) {
+      return dbMatch;
+    }
+  } catch {
+    // Fall back to deterministic rule router if DB lookup fails
+  }
+
+  return identifyDepartment({ category, description, addressInfo });
+}
+
 module.exports = {
   DEPARTMENTS,
-  identifyDepartment
+  identifyDepartment,
+  identifyDepartmentAsync
 };

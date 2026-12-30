@@ -4,7 +4,7 @@
  * Falls back gracefully to deterministic multilingual rules when the AI microservice is offline.
  */
 const config = require('../config/env');
-const { identifyDepartment } = require('./departmentRouter.service');
+const { identifyDepartment, identifyDepartmentAsync } = require('./departmentRouter.service');
 const { classifySeverity } = require('./severityScorer.service');
 
 const CONTEXT_CATEGORY_HINTS = [
@@ -93,6 +93,9 @@ function buildFallbackAnalysis({ text = '', voiceTranscript = '', hasImage = fal
 }
 
 async function getAiServiceHealth() {
+  if (!config.aiServiceUrl) {
+    return { online: false, disabled: true };
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 1500);
   try {
@@ -120,6 +123,23 @@ async function analyzeWithAI({
   categoryHint = '',
   addressInfo = {}
 } = {}) {
+  if (!config.aiServiceUrl) {
+    const fallback = buildFallbackAnalysis({
+      text,
+      voiceTranscript,
+      hasImage: Boolean(imageBuffer),
+      categoryHint,
+      addressInfo
+    });
+    const dbDept = await identifyDepartmentAsync({
+      category: categoryHint || fallback.predictedCategory,
+      description: `${text} ${voiceTranscript}`.trim(),
+      addressInfo,
+      severityLevel: fallback.severity?.level || 'Medium'
+    });
+    return { ...fallback, department: dbDept };
+  }
+
   const controller = new AbortController();
   const timeoutMs = parseInt(process.env.AI_TIMEOUT_MS, 10) || 15000;
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -152,10 +172,11 @@ async function analyzeWithAI({
 
     const ai = payload.data;
     const effectiveCategory = categoryHint || ai.predictedCategory || 'other';
-    const department = identifyDepartment({
+    const department = await identifyDepartmentAsync({
       category: effectiveCategory,
       description: `${text} ${voiceTranscript}`.trim(),
-      addressInfo
+      addressInfo,
+      severityLevel: ai.severity?.level || 'Medium'
     });
 
     return {
@@ -165,13 +186,23 @@ async function analyzeWithAI({
     };
   } catch (err) {
     clearTimeout(timeout);
-    return buildFallbackAnalysis({
+    const fallback = buildFallbackAnalysis({
       text,
       voiceTranscript,
       hasImage: Boolean(imageBuffer),
       categoryHint,
       addressInfo
     });
+    const dbDept = await identifyDepartmentAsync({
+      category: categoryHint || fallback.predictedCategory,
+      description: `${text} ${voiceTranscript}`.trim(),
+      addressInfo,
+      severityLevel: fallback.severity?.level || 'Medium'
+    });
+    return {
+      ...fallback,
+      department: dbDept
+    };
   }
 }
 

@@ -140,14 +140,17 @@
   background-color: var(--primary-light);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .admin-sidebar {
+    position: static;
+    top: auto;
+    height: auto;
     width: 100%;
     min-height: auto;
     flex-direction: row;
     align-items: center;
     overflow-x: auto;
-    padding: 0.75rem;
+    padding: 0.65rem 0.75rem;
   }
   .admin-sidebar__brand {
     display: none;
@@ -155,9 +158,22 @@
   .admin-sidebar__nav {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    width: 100%;
+    gap: 0.45rem;
   }
   .admin-sidebar__footer {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-sidebar {
+    padding: 0.55rem;
+  }
+  .admin-nav-item {
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }

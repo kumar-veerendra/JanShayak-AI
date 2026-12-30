@@ -553,16 +553,56 @@
 }
 
 @media (max-width: 640px) {
+  .track-title {
+    font-size: 1.5rem;
+  }
+  .track-subtitle {
+    font-size: 0.875rem;
+  }
   .track-search-card {
     flex-direction: column;
+    padding: 0.9rem;
+  }
+  .track-search-card button {
+    width: 100%;
   }
   .track-result-grid {
     grid-template-columns: 1fr;
   }
   .track-result-card {
-    padding: 1.25rem;
+    padding: 1.15rem 0.95rem;
+  }
+  .track-before-after-grid {
+    grid-template-columns: 1fr;
+  }
+  .track-verify-buttons button {
+    flex: 1 1 100%;
+  }
+  .timeline-circle {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.78rem;
+  }
+  .timeline-line {
+    margin: 0 0.2rem;
+    margin-bottom: 1.1rem;
   }
   .timeline-step {
     font-size: 0.65rem;
+    max-width: 72px;
+  }
+}
+
+@media (max-width: 420px) {
+  .timeline-line {
+    display: none;
+  }
+  .timeline-track {
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .timeline-step {
+    flex: 1;
+    max-width: none;
   }
 }

@@ -12,6 +12,20 @@ export const submitReport = async (formData) => {
 };
 
 /**
+ * Pre-uploads evidence photo to Cloudinary so complaint emails include a hosted HTTPS link
+ */
+export const uploadReportEvidence = async (imageFile) => {
+  const formData = new FormData();
+  formData.append('image', imageFile);
+  return api.post('/reports/upload-evidence', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    timeout: 15000
+  });
+};
+
+/**
  * Checks for nearby duplicate open complaints (Gap 6)
  */
 export const checkNearbyReports = async ({ lat, lng, category, description = '' }) => {

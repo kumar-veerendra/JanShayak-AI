@@ -17,7 +17,8 @@ import Input from '../../../../components/common/Input/Input';
 import Button from '../../../../components/common/Button/Button';
 import { useLocation } from '../../hooks/useLocation';
 import { generateComplaintEmail } from '../../utils/emailTemplate';
-import { checkNearbyReports, analyzeReportWithAI } from '../../services/report.service';
+import { checkNearbyReports, analyzeReportWithAI, uploadReportEvidence } from '../../services/report.service';
+import { lookupDepartmentEmail } from '../../services/department.service';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { useAuth } from '../../../../context/AuthContext';
 import './ReportForm.css';
@@ -59,12 +60,22 @@ export default function ReportForm({ onSuccess, initialValues = null }) {
   const {
     coordinates,
     address,
+    addressDetails,
+    nearbyRoads,
+    selectedRoad,
+    loadingRoads,
     loadingAddress,
     loading: locationLoading,
     error: locationError,
     detectLocation,
-    setManualLocation
-  } = useLocation(initialValues?.coordinates || null, initialValues?.address || '');
+    setManualLocation,
+    selectIntersectionRoad
+  } = useLocation(
+    initialValues?.selectedRoad && initialValues?.coordinates
+      ? { ...initialValues.coordinates, selectedRoad: initialValues.selectedRoad }
+      : initialValues?.coordinates || null,
+    initialValues?.address || ''
+  );
 
   // Auto-populate when authenticated
   useEffect(() => {
@@ -219,7 +230,7 @@ export default function ReportForm({ onSuccess, initialValues = null }) {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError(null);
 
@@ -237,14 +248,52 @@ export default function ReportForm({ onSuccess, initialValues = null }) {
 
       const combinedDesc = description.trim();
 
-      // Stage 1: Generate complaint email draft entirely in browser session
+      // Run DB Department lookup + Cloudinary evidence upload in parallel before building email draft
+      const [deptSettled, cloudSettled] = await Promise.allSettled([
+        lookupDepartmentEmail({
+          category: selectedCategory,
+          description: combinedDesc,
+          postcode: addressDetails?.postcode || '',
+          address,
+          city: addressDetails?.city || '',
+          severity: aiPreview?.severity?.level || 'Medium',
+          roadTier: selectedRoad?.roadTier || '',
+          roadName: selectedRoad?.name || ''
+        }),
+        uploadReportEvidence(imageFile)
+      ]);
+
+      let resolvedDepartment = null;
+      if (deptSettled.status === 'fulfilled' && deptSettled.value?.success && deptSettled.value?.data?.email) {
+        resolvedDepartment = deptSettled.value.data;
+      } else {
+        resolvedDepartment = aiPreview?.department || null;
+      }
+
+      const uploadedUrl =
+        cloudSettled.status === 'fulfilled' &&
+        cloudSettled.value?.success &&
+        cloudSettled.value?.data?.isCloudUrl
+          ? cloudSettled.value.data.url
+          : '';
+      const uploadedPublicId =
+        cloudSettled.status === 'fulfilled' &&
+        cloudSettled.value?.success &&
+        cloudSettled.value?.data?.publicId
+          ? cloudSettled.value.data.publicId
+          : '';
+
+      // Generate complaint email draft using DB-matched department, prioritized emails & Cloudinary photo URL
       const emailDraft = generateComplaintEmail({
         category: selectedCategory,
         description: combinedDesc,
         address: address,
         coordinates: coordinates,
         photoFile: imageFile,
-        reporterName: finalName
+        photoUrl: uploadedUrl,
+        reporterName: finalName,
+        resolvedDepartment,
+        selectedRoad
       });
 
       if (onSuccess) {
@@ -258,6 +307,9 @@ export default function ReportForm({ onSuccess, initialValues = null }) {
             voiceTranscript: '',
             coordinates,
             address,
+            selectedRoad,
+            photoUrl: uploadedUrl,
+            photoPublicId: uploadedPublicId,
             reporterPhone,
             reporterName: finalName,
             reporterEmail: finalEmail,
@@ -420,15 +472,19 @@ export default function ReportForm({ onSuccess, initialValues = null }) {
         error={formErrors.category}
       />
 
-      {/* Step 4: Location Capture & Reverse Geocoding */}
+      {/* Step 4: Location Capture, Reverse Geocoding & Chauraha Road Snap */}
       <LocationCapture
         coordinates={coordinates}
         address={address}
+        nearbyRoads={nearbyRoads}
+        selectedRoad={selectedRoad}
+        loadingRoads={loadingRoads}
         loadingAddress={loadingAddress}
         loading={locationLoading}
         error={locationError}
         onDetectLocation={handleDetectLocation}
         onSelectLocation={handleLocationSelect}
+        onSelectRoad={selectIntersectionRoad}
         validationError={formErrors.location}
       />
 

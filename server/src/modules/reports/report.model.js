@@ -54,6 +54,12 @@ const reportSchema = new mongoose.Schema(
         state: { type: String, default: 'West Bengal' },
         country: { type: String, default: 'India' },
         postcode: { type: String, default: '' }
+      },
+      road: {
+        name: { type: String, default: '' },
+        roadTier: { type: String, default: '' },
+        tierLabel: { type: String, default: '' },
+        highwayType: { type: String, default: '' }
       }
     },
     reporter: {
@@ -87,7 +93,9 @@ const reportSchema = new mongoose.Schema(
     department: {
       id: { type: String, default: 'civic_control', index: true },
       name: { type: String, default: 'Municipal Central Control Room' },
+      authority: { type: String, default: '' },
       email: { type: String, default: 'controlroom@kmcgov.in' },
+      ccEmails: { type: [String], default: [] },
       phone: { type: String, default: '+913322861000' },
       assignedBy: { type: String, default: 'rule_based' },
       reason: { type: String, default: '' }

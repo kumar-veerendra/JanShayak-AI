@@ -6,6 +6,7 @@ const { protect, requireRole } = require('../../middleware/authMiddleware');
 
 // Public Citizen & Multimodal AI Endpoints
 router.get('/ai-status', reportController.getAiStatus);
+router.post('/upload-evidence', upload.single('image'), reportController.uploadEvidence);
 router.post('/analyze', upload.single('image'), reportController.analyzeDraft);
 router.get('/nearby', reportController.checkNearbyReport);
 router.post('/', upload.single('image'), reportController.createReport);

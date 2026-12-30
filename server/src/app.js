@@ -9,14 +9,27 @@ const { createRateLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
 
+// Trust reverse proxy headers (Render, Railway, Nginx, Cloudflare) for accurate req.ip rate limiting
+app.set('trust proxy', 1);
+
 // Request logger in development
 if (config.env === 'development') {
   app.use(morgan('dev'));
 }
 
-// Enable CORS
+// Enable CORS across single or comma-separated client origins
 app.use(cors({
-  origin: config.clientUrl,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    if (
+      config.clientOrigins.includes('*') ||
+      config.clientOrigins.includes(cleanOrigin)
+    ) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS origin denied: ${origin}`));
+  },
   credentials: true
 }));
 

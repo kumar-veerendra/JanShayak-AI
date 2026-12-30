@@ -324,6 +324,90 @@
   100% { transform: translateX(-50%) scale(2.2); opacity: 0; }
 }
 
+/* Chauraha / Intersection Road-Snapping Bar */
+.map-road-snap-bar {
+  padding: 0.55rem 1.25rem;
+  background-color: #F8FAFC;
+  border-top: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.map-road-snap-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.map-road-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.map-road-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid #CBD5E1;
+  background-color: #FFFFFF;
+  font-size: 0.74rem;
+  color: #1E293B;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.map-road-chip:hover {
+  border-color: #2563EB;
+  background-color: #EFF6FF;
+}
+
+.map-road-chip--active {
+  border-color: #2563EB;
+  background-color: #DBEAFE;
+  color: #1E3A8A;
+  font-weight: 700;
+}
+
+.map-road-chip__dist {
+  font-size: 0.68rem;
+  color: #64748B;
+}
+
+.road-tier-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.road-tier-pill--national_highway {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
+.road-tier-pill--state_highway {
+  background-color: #DCFCE7;
+  color: #166534;
+}
+
+.road-tier-pill--municipal_road {
+  background-color: #E0F2FE;
+  color: #0369A1;
+}
+
+.road-tier-pill--local_gully {
+  background-color: #F1F5F9;
+  color: #475569;
+}
+
 /* Modal Footer */
 .map-picker-footer {
   padding: 0.85rem 1.25rem;
@@ -420,10 +504,35 @@
 
 /* Responsive Styles */
 @media (max-width: 640px) {
+  .map-picker-backdrop {
+    padding: 0.5rem;
+  }
+
   .map-picker-modal {
     height: 94vh;
     max-height: none;
     border-radius: var(--radius-md);
+  }
+
+  .map-picker-header {
+    padding: 0.75rem 0.9rem;
+  }
+
+  .map-picker-title {
+    font-size: 0.98rem;
+  }
+
+  .map-picker-close-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .map-picker-controls {
+    padding: 0.55rem 0.9rem;
+  }
+
+  .map-search-btn {
+    min-height: 36px;
   }
 
   .map-picker-footer {
@@ -439,5 +548,6 @@
 
   .map-cancel-btn, .map-confirm-btn {
     justify-content: center;
+    min-height: 44px;
   }
 }

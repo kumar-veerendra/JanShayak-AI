@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "sync:departments": "node src/scripts/syncDepartmentsToAtlas.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -18,7 +19,8 @@
     "mongoose": "^8.4.1",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
-    "nanoid": "^3.3.7"
+    "nanoid": "^3.3.7",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "nodemon": "^3.1.3"

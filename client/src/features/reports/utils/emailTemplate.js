@@ -82,21 +82,29 @@ export function resolveRecipientForIssue(category, address = '') {
 }
 
 /**
- * Builds a properly encoded mailto: URI with recipient, subject, and body pre-filled.
+ * Builds a properly encoded mailto: URI with recipient, optional CC, subject, and body pre-filled.
  */
-export function buildMailtoUrl({ to = '', subject = '', body = '' }) {
+export function buildMailtoUrl({ to = '', cc = '', subject = '', body = '' }) {
   const recipient = (to || '').trim();
-  return `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const ccStr = Array.isArray(cc) ? cc.filter(Boolean).join(',') : String(cc || '').trim();
+  const params = [
+    `subject=${encodeURIComponent(subject)}`,
+    ...(ccStr ? [`cc=${encodeURIComponent(ccStr)}`] : []),
+    `body=${encodeURIComponent(body)}`
+  ];
+  return `mailto:${encodeURIComponent(recipient)}?${params.join('&')}`;
 }
 
 /**
  * Builds a Gmail Web Compose URI so browser users can send immediately with all fields pre-filled.
  */
-export function buildGmailComposeUrl({ to = '', subject = '', body = '' }) {
+export function buildGmailComposeUrl({ to = '', cc = '', subject = '', body = '' }) {
+  const ccStr = Array.isArray(cc) ? cc.filter(Boolean).join(',') : String(cc || '').trim();
   const params = new URLSearchParams({
     view: 'cm',
     fs: '1',
     to: (to || '').trim(),
+    ...(ccStr ? { cc: ccStr } : {}),
     su: subject,
     body
   });
@@ -105,8 +113,8 @@ export function buildGmailComposeUrl({ to = '', subject = '', body = '' }) {
 
 /**
  * Stage 1 Email Draft Generator:
- * Generates an official civic complaint email draft purely in the browser.
- * Pre-selects concerned department email, subject, body, map link, and photo reference.
+ * Generates an official civic complaint email draft.
+ * Uses DB-resolved department & prioritized emails when provided, or falls back to local presets.
  */
 export function generateComplaintEmail({
   category,
@@ -114,24 +122,33 @@ export function generateComplaintEmail({
   address,
   coordinates,
   photoFile,
-  reporterName
+  photoUrl = '',
+  reporterName,
+  resolvedDepartment = null,
+  selectedRoad = null
 }) {
   const matchedCategory = ISSUE_CATEGORIES.find((c) => c.id === category);
   const categoryLabel = matchedCategory ? matchedCategory.label : (category || 'Civic Issue');
 
-  const preset = resolveRecipientForIssue(category, address);
+  const preset = resolvedDepartment || resolveRecipientForIssue(category, address);
   const toEmail = preset?.email || 'controlroom@kmcgov.in';
+  const ccEmails = Array.isArray(preset?.ccEmails) ? preset.ccEmails : [];
   const departmentName = preset?.name || 'Municipal Central Control Room';
   const presetId = preset?.id || 'civic_control';
+  const departmentReason = preset?.reason || '';
+  const contacts = Array.isArray(preset?.contacts) ? preset.contacts : [];
 
   // Format Map Link (Google Maps works universally across mobile and desktop email clients)
   const mapLink = coordinates
     ? `https://www.google.com/maps?q=${coordinates.latitude},${coordinates.longitude}`
     : 'Not provided';
 
-  // Photo Reference
+  // Photo Reference (use hosted Cloudinary HTTPS URL when available; never embed base64 in mailto/Gmail URLs)
+  const safeCloudPhotoUrl = typeof photoUrl === 'string' && photoUrl.startsWith('https://') ? photoUrl.trim() : '';
   const photoName = photoFile?.name || 'Photo captured via device camera';
-  const photoRef = photoFile
+  const photoRef = safeCloudPhotoUrl
+    ? safeCloudPhotoUrl
+    : photoFile
     ? `${photoName} (${Math.round((photoFile.size || 0) / 1024)} KB) - Attached to this complaint`
     : 'No photo attached';
 
@@ -143,10 +160,13 @@ export function generateComplaintEmail({
     ? description.trim()
     : 'Immediate municipal inspection requested.';
 
-  // Location address
+  // Location address & optional snapped intersection road
   const cleanAddress = address && address.trim()
     ? address.trim()
     : (coordinates ? `Coordinates: ${coordinates.latitude.toFixed(5)}° N, ${coordinates.longitude.toFixed(5)}° E` : 'Location not provided');
+  const roadLine = selectedRoad?.name
+    ? `\nSnapped Road / Crossing: ${selectedRoad.name}${selectedRoad.tierLabel ? ` (${selectedRoad.tierLabel})` : ''}`
+    : '';
 
   // Citizen Sign-off
   const signOff = reporterName && reporterName.trim()
@@ -162,7 +182,7 @@ Issue Category: ${categoryLabel}
 
 Description: ${cleanDescription}
 
-Location: ${cleanAddress}
+Location: ${cleanAddress}${roadLine}
 
 Map: ${mapLink}
 
@@ -176,16 +196,20 @@ Regards,
 ${signOff}`;
 
   // Complete formatted text for clipboard copying
-  const fullEmailText = `To: ${toEmail}\nSubject: ${subject}\n\n${body}`;
+  const ccLine = ccEmails.length > 0 ? `CC: ${ccEmails.join(', ')}\n` : '';
+  const fullEmailText = `To: ${toEmail}\n${ccLine}Subject: ${subject}\n\n${body}`;
 
   // Pre-filled mailto & Gmail compose URLs for 1-click launching
-  const mailtoUrl = buildMailtoUrl({ to: toEmail, subject, body });
-  const gmailUrl = buildGmailComposeUrl({ to: toEmail, subject, body });
+  const mailtoUrl = buildMailtoUrl({ to: toEmail, cc: ccEmails, subject, body });
+  const gmailUrl = buildGmailComposeUrl({ to: toEmail, cc: ccEmails, subject, body });
 
   return {
     toEmail,
+    ccEmails,
     departmentName,
     presetId,
+    departmentReason,
+    contacts,
     subject,
     body,
     fullEmailText,
@@ -194,6 +218,7 @@ ${signOff}`;
     categoryLabel,
     mapLink,
     cleanAddress,
-    photoFile
+    photoFile,
+    photoUrl: safeCloudPhotoUrl
   };
 }
